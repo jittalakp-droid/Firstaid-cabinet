@@ -585,12 +585,12 @@
         }
 
         function populateBorrowDropdown() {
-            const select = document.getElementById('borrowItem');
-            if (!select) return;
-            select.innerHTML = '<option value="">-- เลือกรายการยาและล็อต --</option>' + inventory.map(i =>
-                i.cabinetQty > 0 ? `<option value="${i.id}|${i.lotNo}">${i.name} (Lot: ${i.lotNo} | ในตู้: ${i.cabinetQty})</option>` : ''
-            ).join('');
-        }
+    const select = document.getElementById('borrowItem');
+    if (!select) return;
+    select.innerHTML = '<option value="">-- เลือกรายการยาและล็อต --</option>' + inventory.map(i =>
+        i.cabinetQty > 0 ? `<option value="${i.id}|${i.lotNo}">${i.name} (Lot: ${i.lotNo} | ในตู้: ${i.cabinetQty})</option>` : ''
+    ).join('');
+}
 
         function renderAdminOverview() {
             document.getElementById('statTotalItems').innerText = inventory.length;
