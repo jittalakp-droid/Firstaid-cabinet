@@ -24,7 +24,7 @@
                     <p class="text-[11px] text-slate-500">โรงงานผลิตน้ำมหาสวัสดิ์</p>
                 </div>
             </div>
-            
+
             <div class="flex items-center space-x-2 flex-wrap">
                 <button onclick="switchTab('dashboard')" id="tabDashboard" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-600/20 transition">Dashboard</button>
                 <button onclick="switchTab('borrow')" id="tabBorrow" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-300">เบิกยา</button>
@@ -37,7 +37,7 @@
 
     <!-- Main Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
-        
+
         <!-- 1. DASHBOARD VIEW -->
         <div id="dashboardView" class="space-y-6">
             <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 shadow-xl">
@@ -85,7 +85,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 class="font-bold text-slate-900 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> แจ้งเตือน: สต็อกใกล้หมด & ใกล้หมดอายุ
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> แจ้งเตือน: สต็อกใกล้หมด &amp; ใกล้หมดอายุ
                     </h3>
                     <div id="dashAlertList" class="space-y-2">
                         <p class="text-xs text-slate-400 text-center py-4">ยอดสต็อกและวันหมดอายุปกติทุกรายการ</p>
@@ -161,7 +161,7 @@
             </div>
         </div>
 
-        <!-- 3. LOGS VIEW (หน้าประวัติการเบิก) -->
+        <!-- 3. LOGS VIEW -->
         <div id="logsView" class="hidden space-y-6">
             <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -196,7 +196,7 @@
         <!-- 4. ADMIN VIEW -->
         <div id="adminView" class="hidden space-y-6">
             <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-                
+
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -316,13 +316,13 @@
 
     <!-- JS Logic -->
     <script>
-        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVjE3sPcv3muM6amhm5pIgLJk_o-78y_2Ep64M08CfCDBXwSV521NcNxlVtLcBbuk4YQ/exec";
-        
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVJe3sPcv3muM6amhm5plgLJk_o-78y_2Ep64M08CfCDBXwSV521NcNxIVtLCbbuk4YQ/exec";
+
         let inventory = [];
         let adminPassword = localStorage.getItem('firstaid_admin_pass') || '1234';
 
-        window.onload = function() { 
-            loadData(); 
+        window.onload = function() {
+            loadData();
             loadLogs();
             document.getElementById('currentDefaultPass').innerText = adminPassword;
         };
@@ -332,11 +332,12 @@
                 const res = await fetch(`${APPS_SCRIPT_URL}?action=getStock`);
                 inventory = await res.json();
                 renderDashboard();
-                renderUserInventory();
                 populateBorrowDropdown();
                 renderAdminOverview();
                 checkStockAndExpiryAlerts();
-            } catch (err) { console.error("Error loading data:", err); }
+            } catch (err) {
+                console.error("Error loading data:", err);
+            }
         }
 
         async function loadLogs() {
@@ -344,14 +345,14 @@
                 const res = await fetch(`${APPS_SCRIPT_URL}?action=getLogs`);
                 const logs = await res.json();
                 const tbody = document.getElementById('logsTableBody');
-                if(!tbody) return;
-                
-                if(logs.length === 0) {
+                if (!tbody) return;
+
+                if (!Array.isArray(logs) || logs.length === 0) {
                     tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการเบิกจ่ายในระบบ</td></tr>`;
                     return;
                 }
 
-                tbody.innerHTML = logs.reverse().map(l => `
+                tbody.innerHTML = logs.slice().reverse().map(l => `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3 px-4 text-slate-500 text-xs">${l.timestamp}</td>
                         <td class="py-3 px-4 font-medium text-slate-900">${l.requester}</td>
@@ -371,15 +372,18 @@
             document.getElementById('borrowView').classList.toggle('hidden', tab !== 'borrow');
             document.getElementById('logsView').classList.toggle('hidden', tab !== 'logs');
             document.getElementById('adminView').classList.toggle('hidden', tab !== 'admin');
-            
-            document.getElementById('tabDashboard').className = tab === 'dashboard' ? "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-600/20 transition" : "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-300";
-            document.getElementById('tabBorrow').className = tab === 'borrow' ? "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-600/20 transition" : "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-300";
-            document.getElementById('tabLogs').className = tab === 'logs' ? "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-600/20 transition" : "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-300";
-            document.getElementById('tabAdmin').className = tab === 'admin' ? "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-600/20 transition" : "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-300";
 
-            if(tab === 'dashboard') renderDashboard();
-            if(tab === 'logs') loadLogs();
-            if(tab === 'admin') renderAdminOverview();
+            const activeClass = "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-600/20 transition";
+            const idleClass = "px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-300";
+
+            document.getElementById('tabDashboard').className = tab === 'dashboard' ? activeClass : idleClass;
+            document.getElementById('tabBorrow').className = tab === 'borrow' ? activeClass : idleClass;
+            document.getElementById('tabLogs').className = tab === 'logs' ? activeClass : idleClass;
+            document.getElementById('tabAdmin').className = tab === 'admin' ? activeClass : idleClass;
+
+            if (tab === 'dashboard') renderDashboard();
+            if (tab === 'logs') loadLogs();
+            if (tab === 'admin') renderAdminOverview();
         }
 
         function openQRCodeModal() {
@@ -389,15 +393,29 @@
             const currentUrl = window.location.href;
             document.getElementById('currentUrlText').innerText = currentUrl;
             new QRCode(qrcodeContainer, {
-                text: currentUrl, width: 180, height: 180, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H
+                text: currentUrl,
+                width: 180,
+                height: 180,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
             });
         }
-        function closeQRCodeModal() { document.getElementById('qrModal').classList.add('hidden'); }
+
+        function closeQRCodeModal() {
+            document.getElementById('qrModal').classList.add('hidden');
+        }
 
         function checkAdminAccess() {
             Swal.fire({
-                title: 'เข้าสู่ระบบแอดมิน', input: 'password', inputPlaceholder: 'กรอกรหัสผ่าน',
-                background: '#fff', color: '#1e293b', confirmButtonColor: '#2563eb', showCancelButton: true, cancelButtonText: 'ยกเลิก'
+                title: 'เข้าสู่ระบบแอดมิน',
+                input: 'password',
+                inputPlaceholder: 'กรอกรหัสผ่าน',
+                background: '#fff',
+                color: '#1e293b',
+                confirmButtonColor: '#2563eb',
+                showCancelButton: true,
+                cancelButtonText: 'ยกเลิก'
             }).then((res) => {
                 if (res.isConfirmed && res.value === adminPassword) {
                     switchTab('admin');
@@ -420,25 +438,49 @@
             Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านสำเร็จ!', background: '#fff', color: '#1e293b', timer: 1500, showConfirmButton: false });
         }
 
+        // รวมยอดสต็อกในตู้ชั้น 2 ตามรหัสยาและชื่อยา
+        function getGroupedCabinetStock() {
+            const map = new Map();
+            inventory.forEach(item => {
+                const key = `${String(item.id || '').trim()}|${String(item.name || '').trim()}`;
+                if (!map.has(key)) {
+                    map.set(key, {
+                        id: item.id,
+                        name: item.name,
+                        cabinetQty: 0,
+                        centralQty: 0,
+                        minStock: Number(item.minStock) || 3,
+                        lots: []
+                    });
+                }
+                const entry = map.get(key);
+                entry.cabinetQty += Number(item.cabinetQty) || 0;
+                entry.centralQty += Number(item.centralQty) || 0;
+                entry.minStock = Math.min(entry.minStock, Number(item.minStock) || 3);
+                entry.lots.push(item);
+            });
+            return Array.from(map.values());
+        }
+
         function renderDashboard() {
+            const grouped = getGroupedCabinetStock();
             document.getElementById('dashTotalItems').innerText = inventory.length;
-            const lowStockCount = inventory.filter(i => i.cabinetQty <= (i.minStock || 3)).length;
-            document.getElementById('dashLowStock').innerText = lowStockCount;
-            document.getElementById('dashCabinetTotal').innerText = inventory.reduce((a, b) => a + b.cabinetQty, 0);
+            document.getElementById('dashLowStock').innerText = grouped.filter(g => g.cabinetQty <= g.minStock).length;
+            document.getElementById('dashCabinetTotal').innerText = inventory.reduce((a, b) => a + (Number(b.cabinetQty) || 0), 0);
 
             const today = new Date();
             let expiringCount = 0;
             inventory.forEach(i => {
-                if(i.expiryDate && i.expiryDate !== '-') {
+                if (i.expiryDate && i.expiryDate !== '-') {
                     const exp = new Date(i.expiryDate);
                     const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-                    if(diffDays <= 30) expiringCount++;
+                    if (diffDays <= 30) expiringCount++;
                 }
             });
             document.getElementById('dashExpiringSoon').innerText = expiringCount;
 
             const dashTable = document.getElementById('dashInventoryTable');
-            if(inventory.length === 0) {
+            if (inventory.length === 0) {
                 dashTable.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">ไม่พบข้อมูลยาในระบบ</td></tr>`;
             } else {
                 dashTable.innerHTML = inventory.slice(0, 5).map(i => `
@@ -453,83 +495,111 @@
 
             const dashAlertList = document.getElementById('dashAlertList');
             let alertHtml = '';
-            inventory.filter(i => i.cabinetQty <= (i.minStock || 3)).forEach(i => {
+
+            grouped.filter(g => g.cabinetQty <= g.minStock).forEach(g => {
                 alertHtml += `
                     <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex justify-between items-center text-rose-900 text-xs">
-                        <div><b>[สต็อกใกล้หมด]</b> ${i.name} (Lot: ${i.lotNo}) เหลือเพียง <b>${i.cabinetQty} ชิ้น</b></div>
+                        <div><b>[สต็อกใกล้หมด]</b> ${g.name} (รวมทุก Lot) เหลือเพียง <b>${g.cabinetQty} ชิ้น</b></div>
                         <button onclick="switchTab('admin')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">จัดการ</button>
                     </div>
                 `;
             });
 
             inventory.forEach(i => {
-                if(i.expiryDate && i.expiryDate !== '-') {
+                if (i.expiryDate && i.expiryDate !== '-') {
                     const exp = new Date(i.expiryDate);
                     const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-                    if(diffDays <= 30 && diffDays >= 0) {
+                    if (diffDays <= 30 && diffDays >= 0) {
                         alertHtml += `
                             <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex justify-between items-center text-amber-900 text-xs">
                                 <div><b>[ใกล้หมดอายุ]</b> ${i.name} (Lot: ${i.lotNo}) อีก <b>${diffDays} วัน</b> (${i.expiryDate})</div>
                                 <button onclick="switchTab('admin')" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">ตรวจสอบ</button>
                             </div>
                         `;
+                    } else if (diffDays < 0) {
+                        alertHtml += `
+                            <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 flex justify-between items-center text-slate-700 text-xs">
+                                <div><b>[หมดอายุแล้ว]</b> ${i.name} (Lot: ${i.lotNo}) ตั้งแต่ ${i.expiryDate}</div>
+                                <button onclick="switchTab('admin')" class="bg-slate-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">จัดการ</button>
+                            </div>
+                        `;
                     }
                 }
             });
 
-            if(alertHtml === '') {
-                dashAlertList.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-800 text-xs flex items-center gap-2">✅ ยอดสต็อกและวันหมดอายุปกติทุกรายการ</div>`;
-            } else {
-                dashAlertList.innerHTML = alertHtml;
-            }
+            dashAlertList.innerHTML = alertHtml || `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-800 text-xs flex items-center gap-2">✅ ยอดสต็อกและวันหมดอายุปกติทุกรายการ</div>`;
         }
 
         function checkStockAndExpiryAlerts() {
             const alertContainer = document.getElementById('alertContainer');
-            if(!alertContainer) return;
-            let alertsHtml = '';
+            if (!alertContainer) return;
+
+            const grouped = getGroupedCabinetStock();
             const today = new Date();
-            inventory.forEach(i => {
-                if (i.cabinetQty <= (i.minStock || 3)) {
+            let alertsHtml = '';
+
+            grouped.forEach(g => {
+                if (g.cabinetQty <= g.minStock) {
+                    const refillLot = g.lots
+                        .slice()
+                        .sort((a, b) => (Number(b.centralQty) || 0) - (Number(a.centralQty) || 0))[0];
+
+                    const actionBtn = refillLot && Number(refillLot.centralQty) > 0
+                        ? `<button onclick="transferDrug('${refillLot.id}', '${refillLot.lotNo}', ${refillLot.centralQty})" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shadow-sm">เติมเข้าตู้ทันที (Lot ${refillLot.lotNo})</button>`
+                        : `<span class="text-xs font-semibold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-lg whitespace-nowrap">คลังกลางหมด</span>`;
+
                     alertsHtml += `
-                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center justify-between text-rose-900 shadow-sm">
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center justify-between text-rose-900 shadow-sm gap-3">
                             <div class="flex items-center gap-3">
                                 <span class="text-2xl">⚠️</span>
                                 <div>
                                     <h4 class="font-bold text-sm">แจ้งเตือน: ยาในตู้ใกล้หมด!</h4>
-                                    <p class="text-xs text-rose-700">รายการ <b>${i.name}</b> (Lot: ${i.lotNo}) เหลือในตู้เพียง <b>${i.cabinetQty} ชิ้น</b></p>
+                                    <p class="text-xs text-rose-700">รายการ <b>${g.name}</b> (รวมทุก Lot) เหลือในตู้เพียง <b>${g.cabinetQty} ชิ้น</b></p>
                                 </div>
                             </div>
-                            <button onclick="transferDrug('${i.id}', '${i.lotNo}', ${i.centralQty})" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shadow-sm">เติมเข้าตู้ทันที</button>
+                            ${actionBtn}
                         </div>
                     `;
                 }
             });
-            alertContainer.innerHTML = alertsHtml;
-        }
 
-        function renderUserInventory() {
-            const tbody = document.getElementById('userInventoryTable');
-            if(!tbody) return;
-            if(inventory.length === 0) return;
+            inventory.forEach(i => {
+                if (i.expiryDate && i.expiryDate !== '-') {
+                    const expiryDate = new Date(i.expiryDate);
+                    const diffDays = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                    if (diffDays <= 30 && diffDays >= 0) {
+                        alertsHtml += `
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 text-amber-900 shadow-sm">
+                                <span class="text-2xl">⏳</span>
+                                <div>
+                                    <h4 class="font-bold text-sm">แจ้งเตือน: ยาใกล้หมดอายุ!</h4>
+                                    <p class="text-xs text-amber-700">รายการ <b>${i.name}</b> (Lot: ${i.lotNo}) จะหมดอายุในอีก <b>${diffDays} วัน</b> (${i.expiryDate})</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            });
+
+            alertContainer.innerHTML = alertsHtml;
         }
 
         function populateBorrowDropdown() {
             const select = document.getElementById('borrowItem');
-            if(!select) return;
-            select.innerHTML = '<option value="">-- เลือกรายการยาและล็อต --</option>' + inventory.map(i => 
+            if (!select) return;
+            select.innerHTML = '<option value="">-- เลือกรายการยาและล็อต --</option>' + inventory.map(i =>
                 i.cabinetQty > 0 ? `<option value="${i.id}|${i.lotNo}">${i.name} (Lot: ${i.lotNo} | ในตู้: ${i.cabinetQty})</option>` : ''
             ).join('');
         }
 
         function renderAdminOverview() {
             document.getElementById('statTotalItems').innerText = inventory.length;
-            document.getElementById('statCabinetTotal').innerText = inventory.reduce((a, b) => a + b.cabinetQty, 0);
-            document.getElementById('statCentralTotal').innerText = inventory.reduce((a, b) => a + b.centralQty, 0);
+            document.getElementById('statCabinetTotal').innerText = inventory.reduce((a, b) => a + (Number(b.cabinetQty) || 0), 0);
+            document.getElementById('statCentralTotal').innerText = inventory.reduce((a, b) => a + (Number(b.centralQty) || 0), 0);
 
             const tbody = document.getElementById('adminInventoryTable');
-            if(!tbody) return;
-            if(inventory.length === 0) {
+            if (!tbody) return;
+            if (inventory.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">ไม่มีข้อมูลยาในระบบ</td></tr>`;
                 return;
             }
@@ -561,8 +631,8 @@
                 drugId: document.getElementById('dId').value.trim(),
                 drugName: document.getElementById('dName').value.trim(),
                 lotNo: document.getElementById('dLot').value.trim(),
-                cabinetQty: parseInt(document.getElementById('dCabinet').value),
-                centralQty: parseInt(document.getElementById('dCentral').value),
+                cabinetQty: parseInt(document.getElementById('dCabinet').value, 10),
+                centralQty: parseInt(document.getElementById('dCentral').value, 10),
                 expiryDate: document.getElementById('dExpiry').value,
                 minStock: 5
             };
@@ -581,8 +651,8 @@
                 background: '#fff', color: '#1e293b', confirmButtonColor: '#059669', showCancelButton: true, cancelButtonText: 'ยกเลิก'
             });
 
-            if (qty && parseInt(qty) > 0) {
-                const payload = { action: 'transfer_drug', drugId: id, lotNo: lot, qty: parseInt(qty) };
+            if (qty && parseInt(qty, 10) > 0) {
+                const payload = { action: 'transfer_drug', drugId: id, lotNo: lot, qty: parseInt(qty, 10) };
                 await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
                 Swal.fire({ icon: 'success', title: 'ย้ายยาเข้าตู้สำเร็จ', background: '#fff', color: '#1e293b', timer: 1200, showConfirmButton: false });
                 loadData();
@@ -603,14 +673,12 @@
                     `<div style="text-align:left; font-size:13px; margin-bottom:4px;">วันหมดอายุ:</div>` +
                     `<input id="editExpiry" type="date" class="swal2-input" value="${expiry}" style="margin:0 0 10px 0; width:90%;">`,
                 focusConfirm: false, showCancelButton: true, confirmButtonText: 'บันทึกการแก้ไข', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#2563eb',
-                preConfirm: () => {
-                    return {
-                        drugName: document.getElementById('editName').value,
-                        cabinetQty: parseInt(document.getElementById('editCabinet').value),
-                        centralQty: parseInt(document.getElementById('editCentral').value),
-                        expiryDate: document.getElementById('editExpiry').value
-                    }
-                }
+                preConfirm: () => ({
+                    drugName: document.getElementById('editName').value,
+                    cabinetQty: parseInt(document.getElementById('editCabinet').value, 10),
+                    centralQty: parseInt(document.getElementById('editCentral').value, 10),
+                    expiryDate: document.getElementById('editExpiry').value
+                })
             });
 
             if (formValues) {
@@ -623,7 +691,8 @@
 
         async function deleteDrug(id, lot) {
             const confirm = await Swal.fire({
-                title: 'ยืนยันการลบยา?', text: `คุณต้องการลบรายการยารหัส ${id} ล็อต ${lot} ออกจากระบบใช่หรือไม่?`,
+                title: 'ยืนยันการลบยา?',
+                text: `คุณต้องการลบรายการยารหัส ${id} ล็อต ${lot} ออกจากระบบใช่หรือไม่?`,
                 icon: 'warning', showCancelButton: true, confirmButtonColor: '#e11d48', cancelButtonColor: '#64748b', confirmButtonText: 'ใช่, ลบเลย', cancelButtonText: 'ยกเลิก', background: '#fff', color: '#1e293b'
             });
 
@@ -639,10 +708,10 @@
             e.preventDefault();
             const selected = document.getElementById('borrowItem').value.split('|');
             const target = inventory.find(i => i.id === selected[0] && i.lotNo === selected[1]);
-            const qty = parseInt(document.getElementById('borrowQty').value);
+            const qty = parseInt(document.getElementById('borrowQty').value, 10);
 
-            if(qty > target.cabinetQty) {
-                Swal.fire({ icon: 'error', title: 'จำนวนในตู้ไม่พอเบิก', text: `เหลือในตู้เพียง ${target.cabinetQty} ชิ้น`, background: '#fff', color: '#1e293b' });
+            if (!target || qty > target.cabinetQty) {
+                Swal.fire({ icon: 'error', title: 'จำนวนในตู้ไม่พอเบิก', text: `เหลือในตู้เพียง ${target ? target.cabinetQty : 0} ชิ้น`, background: '#fff', color: '#1e293b' });
                 return;
             }
 
