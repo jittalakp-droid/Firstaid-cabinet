@@ -58,7 +58,7 @@
 
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-slate-500">ยาในตู้ใกล้หมด (LOW STOCK)</p>
+                        <p class="text-xs text-slate-500">ยาต่ำกว่าขั้นต่ำ (LOW STOCK)</p>
                         <h3 id="dashLowStock" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 text-xl">⚠️</div>
@@ -85,7 +85,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 class="font-bold text-slate-900 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> แจ้งเตือน: สต็อกใกล้หมด &amp; ใกล้หมดอายุ
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> แจ้งเตือน: ต่ำกว่าขั้นต่ำ &amp; ใกล้หมดอายุ
                     </h3>
                     <div id="dashAlertList" class="space-y-2">
                         <p class="text-xs text-slate-400 text-center py-4">ยอดสต็อกและวันหมดอายุปกติทุกรายการ</p>
@@ -122,7 +122,7 @@
                 <div class="max-w-xl mb-6">
                     <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 border border-blue-200">ระบบเบิกเวชภัณฑ์</span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">ฟอร์มเบิกจ่ายยาและเวชภัณฑ์</h2>
-                    <p class="text-slate-500 text-xs sm:text-sm mt-1">กรอกรายละเอียดข้อมูลการเบิกให้ครบถ้วนเพื่อตัดสต๊อกอัตโนมัติ</p>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">กรอกรายละเอียดข้อมูลการเบิกให้ครบถ้วนเพื่อตัดสต๊อกอัตโนมัติ (เรียง Lot ใกล้หมดอายุขึ้นก่อน)</p>
                 </div>
 
                 <form id="borrowForm" onsubmit="handleBorrow(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -211,7 +211,7 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 my-6">
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                        <p class="text-xs text-slate-500">รายการยาทั้งหมด</p>
+                        <p class="text-xs text-slate-500">รายการยาทั้งหมด (แถว/Lot)</p>
                         <h3 id="statTotalItems" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h3>
                     </div>
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
@@ -233,6 +233,7 @@
                                 <th class="py-3 px-4">ล็อต (Lot)</th>
                                 <th class="py-3 px-4 text-center">ตู้ชั้น 2</th>
                                 <th class="py-3 px-4 text-center">คลังกลาง</th>
+                                <th class="py-3 px-4 text-center">ขั้นต่ำ</th>
                                 <th class="py-3 px-4 text-center">ย้ายเข้าตู้</th>
                                 <th class="py-3 px-4 text-center">จัดการ</th>
                             </tr>
@@ -282,24 +283,28 @@
             <form onsubmit="saveDrug(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">รหัสยา (Drug ID)</label>
-                    <input type="text" id="dId" required placeholder="เช่น DRG001" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                    <input type="text" id="dId" required placeholder="เช่น DRG01" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อรายการยา</label>
-                    <input type="text" id="dName" required placeholder="เช่น พาราเซตามอล" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                    <input type="text" id="dName" required placeholder="เช่น ยาแก้แพ้" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">เลขล็อต (Lot No.)</label>
                     <input type="text" id="dLot" required placeholder="เช่น LOT2026-01" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนใส่ตู้ชั้น 2</label>
-                        <input type="number" id="dCabinet" min="0" value="10" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">ตู้ชั้น 2</label>
+                        <input type="number" id="dCabinet" min="0" value="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนคลังกลาง</label>
-                        <input type="number" id="dCentral" min="0" value="50" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">คลังกลาง</label>
+                        <input type="number" id="dCentral" min="0" value="10" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">ขั้นต่ำ (Min)</label>
+                        <input type="number" id="dMinStock" min="1" value="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
                     </div>
                 </div>
                 <div>
@@ -316,7 +321,7 @@
 
     <!-- JS Logic -->
     <script>
-        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVjE3sPcv3muM6amhm5pIgLJk_o-78y_2Ep64M08CfCDBXwSV521NcNxlVtLcBbuk4YQ/exec";
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVJe3sPcv3muM6amhm5plgLJk_o-78y_2Ep64M08CfCDBXwSV521NcNxIVtLCbbuk4YQ/exec";
 
         let inventory = [];
         let adminPassword = localStorage.getItem('firstaid_admin_pass') || '1234';
@@ -329,20 +334,30 @@
 
         async function loadData() {
             try {
-                const res = await fetch(`${APPS_SCRIPT_URL}?action=getStock`);
-                inventory = await res.json();
+                const res = await fetch(`${APPS_SCRIPT_URL}?action=getStock&_t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                inventory = Array.isArray(data) ? data : [];
                 renderDashboard();
                 populateBorrowDropdown();
                 renderAdminOverview();
                 checkStockAndExpiryAlerts();
             } catch (err) {
                 console.error("Error loading data:", err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'ดึงข้อมูล Stock ไม่สำเร็จ',
+                    text: 'กรุณาตรวจสอบ APPS_SCRIPT_URL หรือสิทธิ์การเข้าถึง (Anyone)',
+                    background: '#fff',
+                    color: '#1e293b'
+                });
             }
         }
 
         async function loadLogs() {
             try {
-                const res = await fetch(`${APPS_SCRIPT_URL}?action=getLogs`);
+                const res = await fetch(`${APPS_SCRIPT_URL}?action=getLogs&_t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const logs = await res.json();
                 const tbody = document.getElementById('logsTableBody');
                 if (!tbody) return;
@@ -438,46 +453,68 @@
             Swal.fire({ icon: 'success', title: 'เปลี่ยนรหัสผ่านสำเร็จ!', background: '#fff', color: '#1e293b', timer: 1500, showConfirmButton: false });
         }
 
-        // รวมยอดสต็อกในตู้ชั้น 2 ตามรหัสยาและชื่อยา
+        // 1. รวมยอดสต็อกในตู้ชั้น 2 ตามรหัสยาและชื่อยา (ใช้ Math.max กันแถวที่ใส่ 0 ดึงเกณฑ์ลง)
         function getGroupedCabinetStock() {
             const map = new Map();
             inventory.forEach(item => {
                 const key = `${String(item.id || '').trim()}|${String(item.name || '').trim()}`;
+                const minVal = Number(item.minStock) || 0;
                 if (!map.has(key)) {
                     map.set(key, {
                         id: item.id,
                         name: item.name,
                         cabinetQty: 0,
                         centralQty: 0,
-                        minStock: Number(item.minStock) || 3,
+                        minStock: minVal,
                         lots: []
                     });
                 }
                 const entry = map.get(key);
                 entry.cabinetQty += Number(item.cabinetQty) || 0;
                 entry.centralQty += Number(item.centralQty) || 0;
-                entry.minStock = Math.min(entry.minStock, Number(item.minStock) || 3);
+                entry.minStock = Math.max(entry.minStock, minVal);
                 entry.lots.push(item);
             });
             return Array.from(map.values());
         }
 
-        function renderDashboard() {
-            const grouped = getGroupedCabinetStock();
-            document.getElementById('dashTotalItems').innerText = inventory.length;
-            document.getElementById('dashLowStock').innerText = grouped.filter(g => g.cabinetQty <= g.minStock).length;
-            document.getElementById('dashCabinetTotal').innerText = inventory.reduce((a, b) => a + (Number(b.cabinetQty) || 0), 0);
+        // 2. เช็กเฉพาะเกณฑ์ขั้นต่ำของตู้ชั้น 2 (ถึงเกณฑ์พอดี = ไม่เตือน)
+        function getCabinetMinStatus(group) {
+            const minStock = Number(group.minStock) || 0;
+            const cabinetQty = Number(group.cabinetQty) || 0;
+            const isBelowMin = minStock > 0 && cabinetQty < minStock;
+            return {
+                isBelowMin,
+                minStock,
+                cabinetQty,
+                needQty: Math.max(0, minStock - cabinetQty)
+            };
+        }
 
-            const today = new Date();
-            let expiringCount = 0;
-            inventory.forEach(i => {
-                if (i.expiryDate && i.expiryDate !== '-') {
-                    const exp = new Date(i.expiryDate);
-                    const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-                    if (diffDays <= 30) expiringCount++;
+        // 3. เช็กวันหมดอายุแยกตาม Lot (ไม่ปนกับเกณฑ์ขั้นต่ำในตู้)
+        function getExpiringLotAlerts(items, today = new Date()) {
+            const alerts = [];
+            items.forEach(item => {
+                if (!item.expiryDate || item.expiryDate === '-') return;
+                const exp = new Date(item.expiryDate);
+                if (Number.isNaN(exp.getTime())) return;
+                const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+                if (diffDays <= 30) {
+                    alerts.push({ item, diffDays, isExpired: diffDays < 0 });
                 }
             });
-            document.getElementById('dashExpiringSoon').innerText = expiringCount;
+            return alerts;
+        }
+
+        function renderDashboard() {
+            const grouped = getGroupedCabinetStock();
+            const lowStockGroups = grouped.filter(g => getCabinetMinStatus(g).isBelowMin);
+            const expiringAlerts = getExpiringLotAlerts(inventory);
+
+            document.getElementById('dashTotalItems').innerText = inventory.length;
+            document.getElementById('dashLowStock').innerText = lowStockGroups.length;
+            document.getElementById('dashExpiringSoon').innerText = expiringAlerts.length;
+            document.getElementById('dashCabinetTotal').innerText = inventory.reduce((a, b) => a + (Number(b.cabinetQty) || 0), 0);
 
             const dashTable = document.getElementById('dashInventoryTable');
             if (inventory.length === 0) {
@@ -496,34 +533,31 @@
             const dashAlertList = document.getElementById('dashAlertList');
             let alertHtml = '';
 
-            grouped.filter(g => g.cabinetQty <= g.minStock).forEach(g => {
+            lowStockGroups.forEach(g => {
+                const status = getCabinetMinStatus(g);
                 alertHtml += `
                     <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex justify-between items-center text-rose-900 text-xs">
-                        <div><b>[สต็อกใกล้หมด]</b> ${g.name} (รวมทุก Lot) เหลือเพียง <b>${g.cabinetQty} ชิ้น</b></div>
+                        <div><b>[ต่ำกว่าขั้นต่ำ]</b> ${g.name} รวมในตู้ <b>${status.cabinetQty}/${status.minStock}</b> (ขาด <b>${status.needQty}</b>)</div>
                         <button onclick="switchTab('admin')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">จัดการ</button>
                     </div>
                 `;
             });
 
-            inventory.forEach(i => {
-                if (i.expiryDate && i.expiryDate !== '-') {
-                    const exp = new Date(i.expiryDate);
-                    const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-                    if (diffDays <= 30 && diffDays >= 0) {
-                        alertHtml += `
-                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex justify-between items-center text-amber-900 text-xs">
-                                <div><b>[ใกล้หมดอายุ]</b> ${i.name} (Lot: ${i.lotNo}) อีก <b>${diffDays} วัน</b> (${i.expiryDate})</div>
-                                <button onclick="switchTab('admin')" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">ตรวจสอบ</button>
-                            </div>
-                        `;
-                    } else if (diffDays < 0) {
-                        alertHtml += `
-                            <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 flex justify-between items-center text-slate-700 text-xs">
-                                <div><b>[หมดอายุแล้ว]</b> ${i.name} (Lot: ${i.lotNo}) ตั้งแต่ ${i.expiryDate}</div>
-                                <button onclick="switchTab('admin')" class="bg-slate-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">จัดการ</button>
-                            </div>
-                        `;
-                    }
+            expiringAlerts.forEach(({ item, diffDays, isExpired }) => {
+                if (isExpired) {
+                    alertHtml += `
+                        <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 flex justify-between items-center text-slate-700 text-xs">
+                            <div><b>[หมดอายุแล้ว]</b> ${item.name} (Lot: ${item.lotNo}) ตั้งแต่ ${item.expiryDate}</div>
+                            <button onclick="switchTab('admin')" class="bg-slate-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">จัดการ</button>
+                        </div>
+                    `;
+                } else {
+                    alertHtml += `
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex justify-between items-center text-amber-900 text-xs">
+                            <div><b>[ใกล้หมดอายุ]</b> ${item.name} (Lot: ${item.lotNo}) อีก <b>${diffDays} วัน</b> (${item.expiryDate})</div>
+                            <button onclick="switchTab('admin')" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap">ตรวจสอบ</button>
+                        </div>
+                    `;
                 }
             });
 
@@ -535,62 +569,64 @@
             if (!alertContainer) return;
 
             const grouped = getGroupedCabinetStock();
-            const today = new Date();
+            const expiringAlerts = getExpiringLotAlerts(inventory);
             let alertsHtml = '';
 
             grouped.forEach(g => {
-                if (g.cabinetQty <= g.minStock) {
-                    const refillLot = g.lots
-                        .slice()
-                        .sort((a, b) => (Number(b.centralQty) || 0) - (Number(a.centralQty) || 0))[0];
+                const status = getCabinetMinStatus(g);
+                if (!status.isBelowMin) return;
 
-                    const actionBtn = refillLot && Number(refillLot.centralQty) > 0
-                        ? `<button onclick="transferDrug('${refillLot.id}', '${refillLot.lotNo}', ${refillLot.centralQty})" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shadow-sm">เติมเข้าตู้ทันที (Lot ${refillLot.lotNo})</button>`
-                        : `<span class="text-xs font-semibold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-lg whitespace-nowrap">คลังกลางหมด</span>`;
+                const refillLot = g.lots
+                    .slice()
+                    .filter(l => (Number(l.centralQty) || 0) > 0)
+                    .sort((a, b) => String(a.expiryDate || '9999-12-31').localeCompare(String(b.expiryDate || '9999-12-31')))[0];
 
-                    alertsHtml += `
-                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center justify-between text-rose-900 shadow-sm gap-3">
-                            <div class="flex items-center gap-3">
-                                <span class="text-2xl">⚠️</span>
-                                <div>
-                                    <h4 class="font-bold text-sm">แจ้งเตือน: ยาในตู้ใกล้หมด!</h4>
-                                    <p class="text-xs text-rose-700">รายการ <b>${g.name}</b> (รวมทุก Lot) เหลือในตู้เพียง <b>${g.cabinetQty} ชิ้น</b></p>
-                                </div>
+                const actionBtn = refillLot
+                    ? `<button onclick="transferDrug('${refillLot.id}', '${refillLot.lotNo}', ${refillLot.centralQty})" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shadow-sm">เติมเข้าตู้ (+${status.needQty})</button>`
+                    : `<span class="text-xs font-semibold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-lg whitespace-nowrap">คลังกลางหมด</span>`;
+
+                alertsHtml += `
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center justify-between text-rose-900 shadow-sm gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">⚠️</span>
+                            <div>
+                                <h4 class="font-bold text-sm">ตู้ชั้น 2 ต่ำกว่าขั้นต่ำ</h4>
+                                <p class="text-xs text-rose-700"><b>${g.name}</b> รวมในตู้ <b>${status.cabinetQty}</b> / ขั้นต่ำ <b>${status.minStock}</b> (ขาด <b>${status.needQty}</b>)</p>
                             </div>
-                            ${actionBtn}
                         </div>
-                    `;
-                }
+                        ${actionBtn}
+                    </div>
+                `;
             });
 
-            inventory.forEach(i => {
-                if (i.expiryDate && i.expiryDate !== '-') {
-                    const expiryDate = new Date(i.expiryDate);
-                    const diffDays = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
-                    if (diffDays <= 30 && diffDays >= 0) {
-                        alertsHtml += `
-                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 text-amber-900 shadow-sm">
-                                <span class="text-2xl">⏳</span>
-                                <div>
-                                    <h4 class="font-bold text-sm">แจ้งเตือน: ยาใกล้หมดอายุ!</h4>
-                                    <p class="text-xs text-amber-700">รายการ <b>${i.name}</b> (Lot: ${i.lotNo}) จะหมดอายุในอีก <b>${diffDays} วัน</b> (${i.expiryDate})</p>
-                                </div>
-                            </div>
-                        `;
-                    }
-                }
+            expiringAlerts.forEach(({ item, diffDays, isExpired }) => {
+                alertsHtml += `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 text-amber-900 shadow-sm">
+                        <span class="text-2xl">⏳</span>
+                        <div>
+                            <h4 class="font-bold text-sm">${isExpired ? 'ยาหมดอายุแล้ว' : 'ยาใกล้หมดอายุ'}</h4>
+                            <p class="text-xs text-amber-700"><b>${item.name}</b> (Lot: ${item.lotNo}) ${isExpired ? `หมดอายุตั้งแต่ ${item.expiryDate}` : `เหลืออีก ${diffDays} วัน (${item.expiryDate})`}</p>
+                        </div>
+                    </div>
+                `;
             });
 
             alertContainer.innerHTML = alertsHtml;
         }
 
         function populateBorrowDropdown() {
-    const select = document.getElementById('borrowItem');
-    if (!select) return;
-    select.innerHTML = '<option value="">-- เลือกรายการยาและล็อต --</option>' + inventory.map(i =>
-        i.cabinetQty > 0 ? `<option value="${i.id}|${i.lotNo}">${i.name} (Lot: ${i.lotNo} | ในตู้: ${i.cabinetQty})</option>` : ''
-    ).join('');
-}
+            const select = document.getElementById('borrowItem');
+            if (!select) return;
+
+            const available = inventory
+                .filter(i => Number(i.cabinetQty) > 0)
+                .sort((a, b) => String(a.expiryDate || '9999-12-31').localeCompare(String(b.expiryDate || '9999-12-31')));
+
+            select.innerHTML = '<option value="">-- เลือกรายการยาและล็อต (เรียงตามวันหมดอายุ) --</option>' +
+                available.map(i =>
+                    `<option value="${i.id}|${i.lotNo}">${i.name} (Lot: ${i.lotNo} | หมดอายุ: ${i.expiryDate || '-'} | ในตู้: ${i.cabinetQty})</option>`
+                ).join('');
+        }
 
         function renderAdminOverview() {
             document.getElementById('statTotalItems').innerText = inventory.length;
@@ -600,7 +636,7 @@
             const tbody = document.getElementById('adminInventoryTable');
             if (!tbody) return;
             if (inventory.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">ไม่มีข้อมูลยาในระบบ</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400">ไม่มีข้อมูลยาในระบบ</td></tr>`;
                 return;
             }
             tbody.innerHTML = inventory.map(i => `
@@ -608,8 +644,9 @@
                     <td class="py-3 px-4"><div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">💊</div></td>
                     <td class="py-3 px-4 text-slate-900 font-medium">${i.name}<br><span class="text-[11px] text-slate-400">ID: ${i.id}</span></td>
                     <td class="py-3 px-4 text-slate-600">${i.lotNo}</td>
-                    <td class="py-3 px-4 text-center font-bold ${i.cabinetQty <= 3 ? 'text-rose-600 animate-pulse' : 'text-emerald-600'}">${i.cabinetQty}</td>
+                    <td class="py-3 px-4 text-center font-bold ${Number(i.cabinetQty) === 0 ? 'text-slate-400' : 'text-emerald-600'}">${i.cabinetQty}</td>
                     <td class="py-3 px-4 text-center font-bold text-blue-600">${i.centralQty}</td>
+                    <td class="py-3 px-4 text-center font-semibold text-slate-600">${i.minStock || '-'}</td>
                     <td class="py-3 px-4 text-center">
                         <button onclick="transferDrug('${i.id}', '${i.lotNo}', ${i.centralQty})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition shadow-md shadow-emerald-600/20">ย้ายเข้าตู้</button>
                     </td>
@@ -634,7 +671,7 @@
                 cabinetQty: parseInt(document.getElementById('dCabinet').value, 10),
                 centralQty: parseInt(document.getElementById('dCentral').value, 10),
                 expiryDate: document.getElementById('dExpiry').value,
-                minStock: 5
+                minStock: parseInt(document.getElementById('dMinStock').value, 10) || 1
             };
             await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
             Swal.fire({ icon: 'success', title: 'เพิ่มยาสำเร็จ', background: '#fff', color: '#1e293b', timer: 1200, showConfirmButton: false });
